@@ -13,6 +13,7 @@
 
 ## Сессия 2026-12-01
 
+- 2026-12-01 — устройство не указано — Босс: «Увеличить таймер надзирателя до 500 секунд, также на кнопке отправить» → Архитектор поднял все таймеры 300/330 с до 500 с: chat.js (STALL_TIMEOUT_MS 303→503 с, TIMER_MAX_MS 330→500 с — счётчик на кнопке «Отправить», HARD_TIMEOUT_MS 300→500 с, BUTTON_TIMEOUT_MS 303→503 с), supervisor.js (SUP_LIMIT_MS 330→500 с — надзиратель), autopilot.js (TIMEOUT_LIMIT_S 298→498). Плюс починен баг: в startHardWatchdog использовалась необъявленная переменная hardLimit → заменена на HARD_TIMEOUT_MS.
 - 2026-12-01 — устройство не указано — Босс: «В репозитории Штаба есть лишние файлы?» → Архитектор проверил дерево digital-agency. ЛИШНИЕ: `_chunks/` (11 кусков main.ts, устаревшие, уже в .gitignore), `_parts/` (14 кусков main.ts, временные от read_chunk.sh), `card_game_durak/` (битая папка — index.html ссылается на styles.css и script.js, которых в репо НЕТ), `lib/HOWTO_three.md` (устаревшая инструкция — three.module.js уже лежит в корне). РАБОЧИЕ (не трогать): main.ts, app.html, chat.js, index.html, style.css, sync.sh, read_chunk.sh, server_dump.sh, start.sh, watchdog.sh, backup.html, watchdog_app.html, все .md-доки. Папку backup/ не трогаю (запрет).
 - 2026-12-01 — Архитектор: из окна журнала GIT РАДАРА убраны поле ввода и кнопка «✍️ Записать». Журнал теперь только на чтение (кнопка 📜 ЖУРНАЛ → ⟳ обновить / ✕ закрыть).
 - 2026-12-01 — устройство не указано — Босс: «Убери поле ввода и кнопку записать» → удалены HTML-блок .jrn-write, JS-обработчик jrnSend/jrnInput и CSS .jrn-write.
