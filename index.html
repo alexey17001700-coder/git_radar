@@ -1517,6 +1517,75 @@ $('modalBody').addEventListener('click', async e => {
   };
   logo.addEventListener('click', show);
 })();
+
+/* ═══════════════ ЖУРНАЛ ДИАЛОГА БОСС ↔ АРХИТЕКТОР ═══════════════
+   Читает DIALOG_LOG.md из репозитория Штаба (digital-agency).
+   Показывает устройство, с которого открыт радар. */
+const JOURNAL_URL = 'https://raw.githubusercontent.com/alexey17001700-coder/digital-agency/main/DIALOG_LOG.md';
+
+function deviceName(){
+  const ua = navigator.userAgent;
+  let os = 'Устройство', br = 'браузер';
+  if (/iPhone/.test(ua)) os = 'iPhone';
+  else if (/iPad/.test(ua)) os = 'iPad';
+  else if (/Android/.test(ua)) os = 'Android';
+  else if (/Windows/.test(ua)) os = 'Windows';
+  else if (/Macintosh|Mac OS X/.test(ua)) os = 'Mac';
+  else if (/Linux/.test(ua)) os = 'Linux';
+  if (/YaBrowser/.test(ua)) br = 'Yandex';
+  else if (/Edg\//.test(ua)) br = 'Edge';
+  else if (/OPR\/|Opera/.test(ua)) br = 'Opera';
+  else if (/Firefox\//.test(ua)) br = 'Firefox';
+  else if (/Chrome\//.test(ua)) br = 'Chrome';
+  else if (/Safari\//.test(ua)) br = 'Safari';
+  const touch = ('ontouchstart' in window) ? 'сенсор' : 'мышь';
+  return os + ' · ' + br + ' · ' + touch;
+}
+
+function mdToHtml(md){
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return md.split('\n').map(line => {
+    let t = esc(line);
+    t = t.replace(/`([^`]+)`/g,'<code>$1</code>');
+    t = t.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+    t = t.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank">$1</a>');
+    if (/^###\s/.test(line)) return '<h3>'+t.replace(/^###\s/,'')+'</h3>';
+    if (/^##\s/.test(line))  return '<h2>'+t.replace(/^##\s/,'')+'</h2>';
+    if (/^#\s/.test(line))   return '<h1>'+t.replace(/^#\s/,'')+'</h1>';
+    if (/^---+\s*$/.test(line)) return '<hr>';
+    if (/^\s*[-*]\s/.test(line)) return '<div style="margin:3px 0">• '+t.replace(/^\s*[-*]\s/,'')+'</div>';
+    if (line.trim()==='') return '<div style="height:6px"></div>';
+    return '<div>'+t+'</div>';
+  }).join('');
+}
+
+async function loadJournal(){
+  const body = $('jrnBody');
+  if (!body) return;
+  body.textContent = 'Загрузка журнала…';
+  try{
+    const r = await fetch(JOURNAL_URL + '?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const md = await r.text();
+    body.innerHTML = mdToHtml(md);
+  }catch(e){
+    body.innerHTML = '⚠️ Не удалось загрузить журнал.<br><br>Открой напрямую:<br>' +
+      '<a href="'+JOURNAL_URL+'" target="_blank">'+JOURNAL_URL+'</a><br><br><small>'+e.message+'</small>';
+  }
+}
+
+(function initJournal(){
+  const open = $('openJournal');
+  if (!open) return;
+  open.addEventListener('click', () => {
+    $('jrn').style.display = 'flex';
+    $('jrnDev').innerHTML = '📱 Устройство, с которого читаешь: <b>' + deviceName() + '</b>';
+    loadJournal();
+  });
+  $('jrnClose').addEventListener('click', () => { $('jrn').style.display = 'none'; });
+  $('jrnReload').addEventListener('click', loadJournal);
+  $('jrn').addEventListener('click', e => { if (e.target.id === 'jrn') $('jrn').style.display = 'none'; });
+})();
 </script>
 </body>
 </html>
