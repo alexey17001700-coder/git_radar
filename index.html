@@ -1593,7 +1593,67 @@ async function loadJournal(){
   $('jrnClose').addEventListener('click', () => { $('jrn').style.display = 'none'; });
   $('jrnReload').addEventListener('click', loadJournal);
   $('jrn').addEventListener('click', e => { if (e.target.id === 'jrn') $('jrn').style.display = 'none'; });
+  const wr = $('jrnWrite');
+  const inpEl = $('jrnInput');
+  if (wr && inpEl){
+    wr.addEventListener('click', async () => {
+      await appendToJournal(inpEl.value);
+      inpEl.value = '';
+    });
+    inpEl.addEventListener('keydown', e => { if (e.key === 'Enter') wr.click(); });
+  }
 })();
+
+/* ── ЗАПИСЬ РЕПЛИКИ В ЖУРНАЛ (через прокси Штаба) ── */
+const JOURNAL_REPO = 'alexey17001700-coder/digital-agency';
+const JOURNAL_PATH = 'DIALOG_LOG.md';
+
+function b64decodeUtf8(b64str){
+  const bin = atob(String(b64str).replace(/\s/g,''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function b64encodeUtf8(str){
+  const bytes = new TextEncoder().encode(str);
+  let s = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  return btoa(s);
+}
+
+async function appendToJournal(text){
+  const t = String(text || '').trim();
+  if (!t){ toast('Пусто — нечего записывать'); return; }
+  const base = '/repos/' + JOURNAL_REPO + '/contents/' + JOURNAL_PATH;
+  try{
+    // 1) читаем текущий файл + sha
+    const cur = await writeApi(base + '?ref=main');
+    const sha = cur && cur.sha ? cur.sha : null;
+    const md = cur && cur.content ? b64decodeUtf8(cur.content) : '# DIALOG_LOG\n\n---\n';
+    // 2) формируем строку с подписью устройства
+    const now = new Date();
+    const dt = now.toLocaleString('ru-RU', {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const line = '- ' + dt + ' — ' + deviceName() + ' — Босс: ' + t;
+    // 3) вставляем СВЕРХУ — сразу после разделителя '---'
+    let out;
+    const sep = md.indexOf('\n---');
+    if (sep >= 0){
+      const eol = md.indexOf('\n', sep + 1);
+      out = md.slice(0, eol + 1) + '\n' + line + '\n' + md.slice(eol + 1);
+    } else {
+      out = md + '\n' + line + '\n';
+    }
+    // 4) пишем в GitHub через прокси Штаба
+    const body = { message: 'journal: ' + t.slice(0, 60), content: b64encodeUtf8(out), branch: 'main' };
+    if (sha) body.sha = sha;
+    await writeApi(base, 'PUT', body);
+    toast('✅ Записано в журнал');
+    loadJournal();
+  }catch(e){
+    toast('⚠️ ' + e.message);
+  }
+}
 </script>
 </body>
 </html>
