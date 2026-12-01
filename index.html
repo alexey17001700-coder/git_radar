@@ -1593,7 +1593,7 @@ async function loadJournal(){
   $('jrnClose').addEventListener('click', () => { $('jrn').style.display = 'none'; });
   $('jrnReload').addEventListener('click', loadJournal);
   $('jrn').addEventListener('click', e => { if (e.target.id === 'jrn') $('jrn').style.display = 'none'; });
-  const wr = $('jrnWrite');
+  const wr = $('jrnSend');
   const inpEl = $('jrnInput');
   if (wr && inpEl){
     wr.addEventListener('click', async () => {
