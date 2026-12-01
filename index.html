@@ -1589,15 +1589,6 @@ async function loadJournal(){
   $('jrnClose').addEventListener('click', () => { $('jrn').style.display = 'none'; });
   $('jrnReload').addEventListener('click', loadJournal);
   $('jrn').addEventListener('click', e => { if (e.target.id === 'jrn') $('jrn').style.display = 'none'; });
-  const wr = $('jrnSend');
-  const inpEl = $('jrnInput');
-  if (wr && inpEl){
-    wr.addEventListener('click', async () => {
-      await appendToJournal(inpEl.value);
-      inpEl.value = '';
-    });
-    inpEl.addEventListener('keydown', e => { if (e.key === 'Enter') wr.click(); });
-  }
 })();
 
 /* ── ЗАПИСЬ РЕПЛИКИ В ЖУРНАЛ (через прокси Штаба) ── */
