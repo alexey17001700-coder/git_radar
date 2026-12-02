@@ -1605,9 +1605,9 @@ function b64encodeUtf8(str){
   return btoa(s);
 }
 
-async function appendToJournal(text){
+async function appendToJournal(text, silent){
   const t = String(text || '').trim();
-  if (!t){ toast('Пусто — нечего записывать'); return; }
+  if (!t){ if (!silent) toast('Пусто — нечего записывать'); return; }
   const base = '/repos/' + JOURNAL_REPO + '/contents/' + JOURNAL_PATH;
   try{
     // 1) читаем текущий файл + sha
