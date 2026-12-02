@@ -1631,11 +1631,25 @@ async function appendToJournal(text, silent){
     const body = { message: 'journal: ' + t.slice(0, 60), content: b64encodeUtf8(out), branch: 'main' };
     if (sha) body.sha = sha;
     await writeApi(base, 'PUT', body);
-    toast('✅ Записано в журнал');
-    loadJournal();
+    if (!silent) toast('✅ Записано в журнал');
+    if (!silent) loadJournal();
   }catch(e){
-    toast('⚠️ ' + e.message);
+    if (!silent) toast('⚠️ ' + e.message);
   }
+}
+
+/* ── АВТОЗАПИСЬ В ЖУРНАЛ (без кнопок) ──
+   Сама пишет событие радара в DIALOG_LOG.md через прокси Штаба.
+   Нужен ключ радара; без ключа молча ничего не делает. */
+let _lastAuto = '';
+function autoJournal(text){
+  const t = String(text || '').trim();
+  if (!t) return;
+  const key = ((($('token') && $('token').value) || store.get(K.token, '') || '') + '').trim();
+  if (!key) return;            // писать некуда — нет ключа
+  if (t === _lastAuto) return; // не дублируем одно и то же подряд
+  _lastAuto = t;
+  appendToJournal(t, true).catch(() => {});
 }
 </script>
 </body>
