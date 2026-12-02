@@ -539,6 +539,12 @@ async function check(silent){
       CHANGEDSET.forEach(n => log('   ~ ' + n, 'ok'));
     }
 
+    // ── АВТОЗАПИСЬ В ЖУРНАЛ (DIALOG_LOG.md) ──
+    const ev = [];
+    if (detected.length) ev.push('новых репозиториев: ' + detected.length + ' — ' + detected.join(', '));
+    if (CHANGEDSET.size) ev.push('обновлено: ' + CHANGEDSET.size + ' — ' + Array.from(CHANGEDSET).join(', '));
+    if (ev.length) autoJournal('GIT РАДАР: ' + ev.join('; '));
+
     // чистим прочитанные, которых больше нет
     store.set(K.read, Array.from(read).filter(n => alive.has(n)));
 
