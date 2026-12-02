@@ -497,6 +497,7 @@ async function check(silent){
     const alive = new Set(repos.map(r => r.full_name));
     const known = store.get(K.known, null);
     const read  = new Set(store.get(K.read, []));
+    let detected = [];
 
     if (known === null){
       // Первый запуск: запоминаем всё, ничего не помечаем новым
