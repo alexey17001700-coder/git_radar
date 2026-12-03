@@ -11,6 +11,8 @@
 
 ---
 
+- 03.12.2026, 20:53 — Android · Chrome · сенсор — Босс: GIT РАДАР: новых репозиториев: 1 — alexey17001700-coder/creative_calc; обновлено: 3 — alexey17001700-coder/window_calc, alexey17001700-coder/git_radar, alexey17001700-coder/digital-agency
+
 ## Сессия 2026-12-01
 
 - 2026-12-01 — устройство не указано — Босс: «Да» (удалять card_game_durak и lib/HOWTO_three.md) → Архитектор удалил из Штаба ещё 2 файла: `card_game_durak/index.html` (битая игра — нет styles.css/script.js) и `lib/HOWTO_three.md` (устаревшая инструкция). Проверено деревом: осталось 101 объект (было 105). Папку backup/ не трогал (запрет).
